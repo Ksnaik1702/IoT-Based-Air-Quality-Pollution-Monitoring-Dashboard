@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="12" y1="20" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#skyGrad)"/>
+  <circle cx="32" cy="32" r="24" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+  <!-- Flowing air quality waves -->
+  <path d="M14 25C19 20 26 20 31 25C36 30 43 30 48 25" stroke="url(#waveGrad)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M14 34C19 29 26 29 31 34C36 39 43 39 48 34" stroke="url(#waveGrad)" stroke-width="3.2" stroke-linecap="round" opacity="0.92"/>
+  <path d="M18 43C22 39 27 39 31 43C35 47 40 47 44 43" stroke="url(#waveGrad)" stroke-width="2.6" stroke-linecap="round" opacity="0.78"/>
+  <!-- IoT Sensor Node Dot -->
+  <circle cx="48" cy="18" r="4.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>
+</svg>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroPulse — IoT Air Quality & Pollution Monitoring Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.svg" alt="AeroPulse Logo" class="brand-logo" />
+      <div>
+        <h1>AeroPulse <span class="brand-tag">Smart City AQI</span></h1>
+        <p class="subtitle">IoT Air Quality &amp; Pollution Monitoring &bull; ESP32 + MQ-135 + SDS011 + DHT22</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <select id="nodeSelector" aria-label="Select Sensor Node"></select>
+      <button id="spikeBtn" class="btn-danger">Simulate Pollution Spike</button>
+      <span id="connectionBadge" class="badge badge-live">LIVE</span>
+    </div>
+  </header>
+
+  <div id="alertBanner" class="alert-banner hidden">
+    <span id="alertBannerText"></span>
+  </div>
+
+  <main class="container">
+    <!-- AQI Summary + Gauges -->
+    <section class="grid-top">
+      <div class="card aqi-card">
+        <div class="card-label">Overall Air Quality Index (PM2.5)</div>
+        <div id="aqiValue" class="aqi-value">--</div>
+        <div id="aqiCategory" class="aqi-pill">Loading...</div>
+        <div id="nodeMeta" class="node-meta">Topic: airquality/node1/data</div>
+      </div>
+
+      <div class="card gauge-card">
+        <div class="card-label">PM2.5 (SDS011)</div>
+        <div class="gauge-ring" id="gaugePm25">
+          <span id="valPm25">--</span>
+          <small>&micro;g/m&sup3;</small>
+        </div>
+        <div class="gauge-limit">Alert &gt; 100 &micro;g/m&sup3;</div>
+      </div>
+
+      <div class="card gauge-card">
+        <div class="card-label">PM10 (SDS011)</div>
+        <div class="gauge-ring" id="gaugePm10">
+          <span id="valPm10">--</span>
+          <small>&micro;g/m&sup3;</small>
+        </div>
+        <div class="gauge-limit">Coarse Particulates</div>
+      </div>
+
+      <div class="card gauge-card">
+        <div class="card-label">CO₂ / Gas (MQ-135)</div>
+        <div class="gauge-ring" id="gaugeGas">
+          <span id="valGas">--</span>
+          <small>index</small>
+        </div>
+        <div class="gauge-limit">Alert &gt; 250</div>
+      </div>
+
+      <div class="card env-card">
+        <div class="card-label">Environment (DHT22)</div>
+        <div class="env-row">
+          <div>
+            <span class="env-num" id="valTemp">--</span>
+            <small>&deg;C</small>
+          </div>
+          <div>
+            <span class="env-num" id="valHum">--</span>
+            <small>%</small>
+          </div>
+        </div>
+        <div class="gauge-limit">Used for MQ-135 compensation</div>
+      </div>
+    </section>
+
+    <!-- 24h Trend Chart & Realistic City Node Map -->
+    <section class="grid-mid">
+      <div class="card chart-card">
+        <div class="card-header">
+          <h2>Pollution Trend (PM2.5, PM10 &amp; Gas)</h2>
+          <span class="legend">
+            <i class="dot dot-pm25"></i> PM2.5
+            <i class="dot dot-pm10"></i> PM10
+            <i class="dot dot-gas"></i> Gas
+          </span>
+        </div>
+        <canvas id="trendCanvas" width="760" height="260"></canvas>
+      </div>
+
+      <div class="card map-card">
+        <div class="card-header">
+          <h2>City Sensor Network (Pune NCAP Grid)</h2>
+          <span class="muted">Click a station pin to inspect</span>
+        </div>
+        <div id="cityMap" class="city-map">
+          <!-- Realistic Stylized Urban Vector Map -->
+          <svg class="map-svg" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Base Urban Terrain -->
+            <rect width="400" height="250" fill="#eef3f0"/>
+            <!-- Industrial Sector (NW) -->
+            <rect x="16" y="16" width="140" height="92" rx="10" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+            <!-- Green Parkland (NE) -->
+            <path d="M265 20 C315 12, 375 30, 384 95 C386 132, 320 140, 275 112 C250 96, 245 36, 265 20 Z" fill="#d1fae5" stroke="#a7f3d0" stroke-width="1.2"/>
+            <!-- City Blocks -->
+            <rect x="165" y="115" width="90" height="65" rx="6" fill="#e5ebe7"/>
+            <rect x="45" y="145" width="95" height="75" rx="6" fill="#e5ebe7"/>
+            <rect x="275" y="155" width="100" height="70" rx="6" fill="#e5ebe7"/>
+            <!-- River / Waterway -->
+            <path d="M-10 190 C90 165, 165 130, 235 125 C305 120, 355 85, 410 70" fill="none" stroke="#99f6e4" stroke-width="14" stroke-linecap="round"/>
+            <path d="M-10 190 C90 165, 165 130, 235 125 C305 120, 355 85, 410 70" fill="none" stroke="#5eead4" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+            <!-- Arterial Highways & Streets -->
+            <path d="M95 0 L210 145 L245 250" fill="none" stroke="#ffffff" stroke-width="6"/>
+            <path d="M95 0 L210 145 L245 250" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <path d="M0 95 L400 165" fill="none" stroke="#ffffff" stroke-width="5"/>
+            <path d="M0 95 L400 165" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+            <path d="M290 0 L260 250" fill="none" stroke="#ffffff" stroke-width="4"/>
+            <!-- District Labels -->
+            <text x="26" y="34" font-size="9" font-weight="600" fill="#64748b">BHOSARI MIDC</text>
+            <text x="172" y="172" font-size="9" font-weight="600" fill="#64748b">SHIVAJINAGAR</text>
+            <text x="276" y="42" font-size="9" font-weight="600" fill="#0369a1">BANER PARK</text>
+            <text x="28" y="182" font-size="8" font-style="italic" fill="#0f766e">Mula-Mutha River</text>
+          </svg>
+        </div>
+        <div id="selectedNodeGps" class="node-gps">GPS: --</div>
+      </div>
+    </section>
+
+    <!-- Alert Log & AQI Reference -->
+    <section class="grid-bot">
+      <div class="card">
+        <div class="card-header">
+          <h2>Real-Time Alert &amp; Notification Log</h2>
+          <span class="muted">Email / Telegram / Buzzer / Red LED</span>
+        </div>
+        <ul id="alertLog" class="alert-log">
+          <li class="muted">No active alerts. Air quality within safe limits.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>AQI Classification Scale (Step 9)</h2>
+        </div>
+        <table class="aqi-table">
+          <thead>
+            <tr><th>AQI</th><th>Category</th><th>PM2.5 (&micro;g/m&sup3;)</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0 &ndash; 50</td><td>Good</td><td>0.0 &ndash; 12.0</td><td><span class="pill pill-good">Good</span></td></tr>
+            <tr><td>51 &ndash; 100</td><td>Moderate</td><td>12.1 &ndash; 35.4</td><td><span class="pill pill-mod">Moderate</span></td></tr>
+            <tr><td>101 &ndash; 200</td><td>Unhealthy</td><td>35.5 &ndash; 150.4</td><td><span class="pill pill-unhealthy">Unhealthy</span></td></tr>
+            <tr><td>&gt; 200</td><td>Hazardous</td><td>&gt; 150.4</td><td><span class="pill pill-haz">Hazardous</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
