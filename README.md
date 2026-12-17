@@ -120,4 +120,4 @@ python analytics/aqi_forecast_tinyml.py
 - **Equipment Longevity ⚙️**: IP65 filtration and periodic calibration extend outdoor sensor life **beyond 18 months**.
 - **Applications 🌍**: Smart cities (Pune, Delhi, Singapore), industrial safety, schools, hospitals, and NCAP labs.
 
-See [docs/05_interview_qa_and_facts.md](docs/05_interview_qa_and_facts.md) for the full **Project Q&A** and **8 Predicted Interview Questions with Answers**.
+
